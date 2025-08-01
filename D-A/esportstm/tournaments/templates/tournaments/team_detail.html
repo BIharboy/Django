@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ team.name }} - Team Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Team Info -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if team.logo %}
+                        <img src="{{ team.logo.url }}" class="rounded mb-3" width="150" height="150" alt="Team Logo">
+                    {% else %}
+                        <div class="bg-secondary rounded d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px;">
+                            <i class="fas fa-users fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h3>{{ team.name }}</h3>
+                    <p class="text-muted">{{ team.tag }}</p>
+                    
+                    {% if team.description %}
+                        <p class="card-text">{{ team.description }}</p>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-users"></i> {{ team.members.count }} members
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> {{ team.created_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                        {% if user in team.members.all %}
+                            {% if user != team.leader %}
+                                <div class="d-grid">
+                                    <a href="{% url 'leave_team' team.id %}" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to leave this team?')">
+                                        <i class="fas fa-sign-out-alt"></i> Leave Team
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-crown"></i> You are the team leader
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="d-grid">
+                                <a href="{% url 'join_team' team.id %}" class="btn btn-primary">
+                                    <i class="fas fa-user-plus"></i> Join Team
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Team Stats -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Team Statistics</h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="text-primary">{{ team.members.count }}</h5>
+                            <small class="text-muted">Members</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success">{{ team_matches.count }}</h5>
+                            <small class="text-muted">Matches</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Team Members and Matches -->
+        <div class="col-lg-8">
+            <!-- Team Members -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users"></i> Team Members
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for member in team.members.all %}
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    {% if member.profile_picture %}
+                                        <img src="{{ member.profile_picture.url }}" class="rounded-circle me-3" width="40" height="40" alt="Profile Picture">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="mb-0">{{ member.get_full_name|default:member.username }}</h6>
+                                        <small class="text-muted">@{{ member.username }}</small>
+                                        {% if member == team.leader %}
+                                            <br><span class="badge bg-primary">Leader</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="col-12 text-center">
+                                <p class="text-muted">No members found.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Team Matches -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-gamepad"></i> Team Matches
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for match in team_matches %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="mb-0">
+                                    {% if match.team1 == team %}
+                                        {{ team.name }} vs {{ match.team2.name }}
+                                    {% else %}
+                                        {{ match.team1.name }} vs {{ team.name }}
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">
+                                    {{ match.tournament.name }} - {{ match.scheduled_time|date:"M d, Y H:i" }}
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'live' %}danger{% else %}secondary{% endif %}">
+                                    {{ match.status|title }}
+                                </span>
+                                {% if match.status == 'completed' %}
+                                    <div class="small">
+                                        {% if match.team1 == team %}
+                                            {{ match.team1_score }} - {{ match.team2_score }}
+                                        {% else %}
+                                            {{ match.team2_score }} - {{ match.team1_score }}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No matches found for this team.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

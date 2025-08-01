@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tournament.name }} - Tournament Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Tournament Info -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">{{ tournament.name }}</h3>
+                    <span class="badge bg-{% if tournament.status == 'upcoming' %}primary{% elif tournament.status == 'ongoing' %}success{% elif tournament.status == 'completed' %}secondary{% else %}danger{% endif %} mb-3">
+                        {{ tournament.status|title }}
+                    </span>
+                    
+                    <p class="card-text">{{ tournament.description }}</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> Start Date<br>
+                                {{ tournament.start_date|date:"M d, Y" }}
+                            </small>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-check"></i> End Date<br>
+                                {{ tournament.end_date|date:"M d, Y" }}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <i class="fas fa-users"></i> Max Teams<br>
+                                {{ tournament.max_teams }}
+                            </small>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <i class="fas fa-dollar-sign"></i> Prize Pool<br>
+                                {% if tournament.prize_pool %}
+                                    ${{ tournament.prize_pool }}
+                                {% else %}
+                                    TBD
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar-plus"></i> {{ tournament.created_at|date:"M d, Y" }}
+                        </small>
+                        {% if user.is_authenticated %}
+                            {% if user.teams.all %}
+                                <a href="{% url 'register_tournament' tournament.id %}" class="btn btn-outline-primary btn-sm">
+                                    Register Team
+                                </a>
+                            {% else %}
+                                <span class="text-muted small">Create a team to register</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tournament Stats -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Tournament Statistics</h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="text-primary">{{ registrations.count }}</h5>
+                            <small class="text-muted">Registered Teams</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success">{{ matches.count }}</h5>
+                            <small class="text-muted">Matches</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Registrations and Matches -->
+        <div class="col-lg-8">
+            <!-- Registered Teams -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users"></i> Registered Teams ({{ registrations.count }}/{{ tournament.max_teams }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for registration in registrations %}
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    {% if registration.team.logo %}
+                                        <img src="{{ registration.team.logo.url }}" class="rounded me-3" width="40" height="40" alt="Team Logo">
+                                    {% else %}
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-users text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="mb-0">{{ registration.team.name }}</h6>
+                                        <small class="text-muted">{{ registration.team.tag }}</small>
+                                        <br>
+                                        <small class="text-muted">Registered: {{ registration.registered_at|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="col-12 text-center">
+                                <p class="text-muted">No teams registered yet.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tournament Matches -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-gamepad"></i> Tournament Matches
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for match in matches %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="mb-0">{{ match.team1.name }} vs {{ match.team2.name }}</h6>
+                                <small class="text-muted">
+                                    Round {{ match.round_number }} - {{ match.scheduled_time|date:"M d, Y H:i" }}
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'live' %}danger{% else %}secondary{% endif %}">
+                                    {{ match.status|title }}
+                                </span>
+                                {% if match.status == 'completed' %}
+                                    <div class="small">{{ match.team1_score }} - {{ match.team2_score }}</div>
+                                    {% if match.winner %}
+                                        <small class="text-success">Winner: {{ match.winner.name }}</small>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No matches scheduled yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Esports Tournament Manager{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold">Welcome to Esports Tournament Manager</h1>
+                <p class="lead">Create teams, join tournaments, and compete in exciting esports matches!</p>
+                {% if not user.is_authenticated %}
+                    <div class="mt-4">
+                        <a href="{% url 'register' %}" class="btn btn-light btn-lg me-3">
+                            <i class="fas fa-user-plus"></i> Get Started
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="mt-4">
+                        <a href="{% url 'create_team' %}" class="btn btn-light btn-lg me-3">
+                            <i class="fas fa-users"></i> Create Team
+                        </a>
+                        <a href="{% url 'tournament_list' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-trophy"></i> Join Tournament
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Team Management</h5>
+                        <p class="card-text">Create and manage your teams, invite players, and build your roster.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Tournaments</h5>
+                        <p class="card-text">Join exciting tournaments, compete for prizes, and climb the rankings.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-gamepad fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Match Tracking</h5>
+                        <p class="card-text">Track your match history, scores, and performance statistics.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Tournaments -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Upcoming Tournaments</h2>
+        <div class="row">
+            {% for tournament in upcoming_tournaments %}
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ tournament.name }}</h5>
+                            <p class="card-text">{{ tournament.description|truncatewords:20 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">{{ tournament.status|title }}</span>
+                                <small class="text-muted">Starts: {{ tournament.start_date }}</small>
+                            </div>
+                            <div class="mt-3">
+                                <a href="{% url 'tournament_detail' tournament.id %}" class="btn btn-outline-primary btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center">
+                    <p class="text-muted">No upcoming tournaments at the moment.</p>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'tournament_list' %}" class="btn btn-primary">View All Tournaments</a>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Matches -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Recent Matches</h2>
+        <div class="row">
+            {% for match in recent_matches %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="card-title mb-0">{{ match.team1.name }} vs {{ match.team2.name }}</h6>
+                                <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'live' %}danger{% else %}secondary{% endif %}">
+                                    {{ match.status|title }}
+                                </span>
+                            </div>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Tournament: {{ match.tournament.name }}<br>
+                                    Date: {{ match.scheduled_time|date:"M d, Y H:i" }}
+                                </small>
+                            </p>
+                            {% if match.status == 'completed' %}
+                                <div class="text-center">
+                                    <span class="h5">{{ match.team1_score }} - {{ match.team2_score }}</span>
+                                </div>
+                            {% endif %}
+                            <div class="mt-3">
+                                <a href="{% url 'match_detail' match.id %}" class="btn btn-outline-secondary btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center">
+                    <p class="text-muted">No recent matches to display.</p>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'match_list' %}" class="btn btn-secondary">View All Matches</a>
+        </div>
+    </div>
+</section>
+{% endblock %} 

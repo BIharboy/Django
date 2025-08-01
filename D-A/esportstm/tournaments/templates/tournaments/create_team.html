@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Team - Esports Tournament Manager{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-plus"></i> Create New Team
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Team Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required value="{{ form.name.value|default:'' }}">
+                            {% if form.name.errors %}
+                                <div class="text-danger small">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Choose a unique and memorable name for your team.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="tag" class="form-label">Team Tag *</label>
+                            <input type="text" class="form-control" id="tag" name="tag" required value="{{ form.tag.value|default:'' }}" maxlength="10">
+                            {% if form.tag.errors %}
+                                <div class="text-danger small">{{ form.tag.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">A short tag (max 10 characters) that represents your team.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="4">{{ form.description.value|default:'' }}</textarea>
+                            {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Tell others about your team, goals, and achievements.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="logo" class="form-label">Team Logo</label>
+                            <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                            {% if form.logo.errors %}
+                                <div class="text-danger small">{{ form.logo.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Upload a logo for your team (optional).</div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> You will automatically become the leader of this team and can invite other players to join.
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'team_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Create Team
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

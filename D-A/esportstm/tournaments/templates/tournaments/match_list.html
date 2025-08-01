@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Matches - Esports Tournament Manager{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-gamepad"></i> Matches</h2>
+        </div>
+    </div>
+    
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search Matches</label>
+                    <input type="text" class="form-control" id="search" name="search" value="{{ request.GET.search }}" placeholder="Search by team names...">
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Status</option>
+                        <option value="scheduled" {% if request.GET.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                        <option value="live" {% if request.GET.status == 'live' %}selected{% endif %}>Live</option>
+                        <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="sort" class="form-label">Sort By</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="scheduled_time" {% if request.GET.sort == 'scheduled_time' %}selected{% endif %}>Scheduled Time</option>
+                        <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>Recently Created</option>
+                        <option value="tournament" {% if request.GET.sort == 'tournament' %}selected{% endif %}>Tournament</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Matches List -->
+    <div class="row">
+        {% for match in matches %}
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0">{{ match.team1.name }} vs {{ match.team2.name }}</h6>
+                            <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'live' %}danger{% elif match.status == 'scheduled' %}primary{% else %}secondary{% endif %}">
+                                {{ match.status|title }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6 text-center">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    {% if match.team1.logo %}
+                                        <img src="{{ match.team1.logo.url }}" class="rounded me-2" width="30" height="30" alt="Team 1 Logo">
+                                    {% else %}
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px;">
+                                            <i class="fas fa-users text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <h6 class="mb-0">{{ match.team1.name }}</h6>
+                                </div>
+                                {% if match.status == 'completed' %}
+                                    <h4 class="text-primary">{{ match.team1_score }}</h4>
+                                {% endif %}
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    {% if match.team2.logo %}
+                                        <img src="{{ match.team2.logo.url }}" class="rounded me-2" width="30" height="30" alt="Team 2 Logo">
+                                    {% else %}
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px;">
+                                            <i class="fas fa-users text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <h6 class="mb-0">{{ match.team2.name }}</h6>
+                                </div>
+                                {% if match.status == 'completed' %}
+                                    <h4 class="text-primary">{{ match.team2_score }}</h4>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-trophy"></i> Tournament<br>
+                                    {{ match.tournament.name }}
+                                </small>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> Scheduled<br>
+                                    {{ match.scheduled_time|date:"M d, Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        {% if match.status == 'completed' and match.winner %}
+                            <div class="alert alert-success text-center">
+                                <i class="fas fa-trophy"></i> Winner: {{ match.winner.name }}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-plus"></i> {{ match.created_at|date:"M d, Y" }}
+                            </small>
+                            <div>
+                                <a href="{% url 'match_detail' match.id %}" class="btn btn-outline-primary btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-gamepad fa-3x text-muted mb-3"></i>
+                        <h5>No matches found</h5>
+                        <p class="text-muted">No matches match your search criteria.</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if matches.has_other_pages %}
+        <nav aria-label="Matches pagination">
+            <ul class="pagination justify-content-center">
+                {% if matches.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ matches.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in matches.paginator.page_range %}
+                    {% if matches.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > matches.number|add:'-3' and num < matches.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if matches.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ matches.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %} 
